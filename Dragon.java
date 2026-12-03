@@ -14,17 +14,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-/**
- * Dragão voador desenhado com Java2D: corpo articulado que segue um caminho de voo,
- * asas que batem, patas, cauda com barbatana, cabeça detalhada e sopro de faíscas.
- */
 final class Dragon {
 
     enum Mode { INTRO, QUIZ, RESULT }
 
-    private static final int N = 54;     // segmentos do corpo
-    private static final int SH = 8;     // ombros (asas e patas dianteiras)
-    private static final int HIP = 25;   // quadris (patas traseiras)
+    private static final int N = 54;
+    private static final int SH = 8;     
+    private static final int HIP = 25;  
 
     private static final Color RIM = new Color(0x141a5a);
     private static final Color BELLY = new Color(224, 218, 255, 235);
@@ -84,9 +80,7 @@ final class Dragon {
         }
         resize(width, height);
     }
-
-    // ------------------------------------------------------------------ estado
-
+    
     void setStage(Mode mode, double p) {
         this.mode = mode;
         this.stageP = p;
@@ -105,8 +99,6 @@ final class Dragon {
             radius[i] = maxR * (0.6 + 0.4 * sm * sm * (3 - 2 * sm)) * Math.pow(1 - t, 0.85) + 0.8;
         }
     }
-
-    // ------------------------------------------------------------------ simulação
 
     private double[] target() {
         double k = mode == Mode.QUIZ ? stageP * 1.7 : mode == Mode.RESULT ? 7.3 : 0;
@@ -209,15 +201,13 @@ final class Dragon {
         particles.add(p);
     }
 
-    /** Roda a simulação por alguns segundos (usado para posicionar o dragão em capturas de tela). */
     void settle(double seconds) {
         for (double t = 0; t < seconds; t += 1 / 30.0) {
             update(1 / 30.0, null);
         }
     }
 
-    // ------------------------------------------------------------------ desenho
-
+  
     void paint(Graphics2D g0) {
         Graphics2D g = (Graphics2D) g0.create();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -491,7 +481,6 @@ final class Dragon {
         }
         double wv = Math.sin(time * 3.6) * 0.25 * u;
 
-        // leques da nuca
         double[][] fins = {{-0.9, 0.0, -3.0, 1.0, 0.28}, {-0.9, -0.25, -3.2, 0.05, 0.26}, {-0.8, 0.3, -2.6, 1.7, 0.22}};
         g.setStroke(new BasicStroke(1f));
         for (double[] f : fins) {
@@ -502,7 +491,6 @@ final class Dragon {
             g.draw(b);
         }
 
-        // chifres
         g.setColor(BONE);
         AffineTransform keep = g.getTransform();
         g.setComposite(AlphaComposite.SrcOver.derive(0.55f));
@@ -517,8 +505,7 @@ final class Dragon {
         for (double[] r : rings) {
             g.draw(new Line2D.Double(r[0] * u, (r[1] - 0.2) * u, (r[0] + 0.05) * u, (r[1] + 0.22) * u));
         }
-
-        // bigodes
+        
         g.setComposite(AlphaComposite.SrcOver.derive(0.7f));
         g.setColor(EYE);
         g.setStroke(new BasicStroke(1.3f));
@@ -532,7 +519,6 @@ final class Dragon {
         g.draw(w2);
         g.setComposite(AlphaComposite.SrcOver);
 
-        // interior da boca (com brilho quando ruge)
         double hx = -0.6 * u;
         double hy = 0.25 * u;
         double cj = Math.cos(jaw);
@@ -554,7 +540,6 @@ final class Dragon {
             }
         }
 
-        // mandíbula inferior
         AffineTransform beforeJaw = g.getTransform();
         g.translate(hx, hy);
         g.rotate(jaw);
@@ -603,7 +588,7 @@ final class Dragon {
         g.fill(skull);
         g.setColor(RIM);
         g.draw(skull);
-        // brilho no focinho e escamas da bochecha
+     
         g.setStroke(new BasicStroke(1.4f));
         g.setColor(new Color(255, 255, 255, 77));
         Path2D shine = new Path2D.Double();
@@ -617,14 +602,14 @@ final class Dragon {
             double rr = 0.22 * u;
             g.draw(new java.awt.geom.Arc2D.Double(cx - rr, -0.1 * u - rr, rr * 2, rr * 2, -18, -144, java.awt.geom.Arc2D.OPEN));
         }
-        // narina
+  
         AffineTransform keepNose = g.getTransform();
         g.translate(2.45 * u, -0.42 * u);
         g.rotate(-0.4);
         g.setColor(RIM);
         g.fill(new Ellipse2D.Double(-0.1 * u, -0.055 * u, 0.2 * u, 0.11 * u));
         g.setTransform(keepNose);
-        // presas superiores
+    
         g.setColor(BONE);
         double[][] fangs = {{1.0, 0.45}, {1.6, 0.5}, {2.35, 0.85}};
         for (double[] f : fangs) {
@@ -636,7 +621,7 @@ final class Dragon {
             g.fill(t);
         }
 
-        // olho
+     
         double ex = 0.65 * u;
         double ey = -0.5 * u;
         g.setComposite(AlphaComposite.SrcOver.derive(0.45f));
@@ -648,7 +633,7 @@ final class Dragon {
         g.fill(new Ellipse2D.Double(ex - 0.27 * u, ey - 0.27 * u, 0.54 * u, 0.54 * u));
         g.setColor(new Color(0x0a0a24));
         g.fill(new Ellipse2D.Double(ex + lx * 0.09 * u - 0.06 * u, ey + ly * 0.09 * u - 0.19 * u, 0.12 * u, 0.38 * u));
-        // pálpebra inclinada (olhar feroz)
+        
         Path2D lid = new Path2D.Double();
         lid.moveTo(0.2 * u, -0.78 * u);
         lid.lineTo(1.12 * u, -0.46 * u);
@@ -675,9 +660,7 @@ final class Dragon {
         }
     }
 
-    // ------------------------------------------------------------------ utilidades
-
-    /** Evita escala zero (matriz não invertível) quando o dragão "vira" de lado. */
+  
     private static double safe(double flip) {
         if (Math.abs(flip) < 0.06) {
             return flip < 0 ? -0.06 : 0.06;
